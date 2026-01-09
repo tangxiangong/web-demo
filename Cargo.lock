@@ -2233,8 +2233,10 @@ dependencies = [
 name = "salvo-demo"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "salvo",
  "serde",
+ "thiserror 2.0.17",
  "tokio",
  "tracing",
  "tracing-subscriber",
@@ -2343,6 +2345,7 @@ version = "0.88.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b5aca4ca8588eff4dcff1c06d227630a034b824804d01e2398184f7b74656e79"
 dependencies = [
+ "anyhow",
  "async-trait",
  "base64",
  "brotli",
