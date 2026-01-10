@@ -90,7 +90,7 @@ where
 
     async fn from_request_parts(parts: &mut Parts, state: &S) -> Result<Self, Self::Rejection> {
         let pagination: PaginationQuery = Query::from_request_parts(parts, state).await?.0;
-        if pagination.limit > 100 {
+        if !(1..=100).contains(&pagination.limit) {
             Err(AppError::InvalidLimit)
         } else {
             Ok(pagination)
@@ -100,46 +100,6 @@ where
 
 async fn get_news_list(PaginationQuery { page, limit }: PaginationQuery) -> Json<PaginationQuery> {
     Json(PaginationQuery { page, limit })
-}
-
-async fn register(user: User) -> Json<User> {
-    Json(user)
-}
-
-#[derive(Debug, thiserror::Error)]
-enum AppError {
-    #[error("Book ID must be between 1 and 100")]
-    InvalidBookID,
-    #[error("Limit must be less than 100")]
-    InvalidLimit,
-    #[error("Username must be between 3 and 20 characters")]
-    InvalidUsername,
-    #[error("Password must be between 8 and 20 characters")]
-    InvalidPassword,
-    #[error("Email must be a valid email address")]
-    InvalidEmail,
-    #[error(transparent)]
-    PathRejectionError(#[from] PathRejection),
-    #[error(transparent)]
-    QueryRejectionError(#[from] QueryRejection),
-    #[error(transparent)]
-    JsonRejectionError(#[from] JsonRejection),
-}
-
-impl IntoResponse for AppError {
-    fn into_response(self) -> Response {
-        match self {
-            Self::InvalidBookID
-            | Self::InvalidUsername
-            | Self::InvalidPassword
-            | Self::InvalidEmail
-            | Self::InvalidLimit => (StatusCode::BAD_REQUEST, self.to_string()).into_response(),
-
-            Self::PathRejectionError(e) => e.into_response(),
-            Self::QueryRejectionError(e) => e.into_response(),
-            Self::JsonRejectionError(e) => e.into_response(),
-        }
-    }
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
@@ -180,4 +140,44 @@ fn validate_password(password: &str) -> bool {
 
 fn validate_email(email: &str) -> bool {
     email.contains('@') && email.contains('.')
+}
+
+async fn register(user: User) -> Json<User> {
+    Json(user)
+}
+
+#[derive(Debug, thiserror::Error)]
+enum AppError {
+    #[error("Book ID must be between 1 and 100")]
+    InvalidBookID,
+    #[error("Limit must be less than 100")]
+    InvalidLimit,
+    #[error("Username must be between 3 and 20 characters")]
+    InvalidUsername,
+    #[error("Password must be between 8 and 20 characters")]
+    InvalidPassword,
+    #[error("Email must be a valid email address")]
+    InvalidEmail,
+    #[error(transparent)]
+    PathRejectionError(#[from] PathRejection),
+    #[error(transparent)]
+    QueryRejectionError(#[from] QueryRejection),
+    #[error(transparent)]
+    JsonRejectionError(#[from] JsonRejection),
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        match self {
+            Self::InvalidBookID
+            | Self::InvalidUsername
+            | Self::InvalidPassword
+            | Self::InvalidEmail
+            | Self::InvalidLimit => (StatusCode::BAD_REQUEST, self.to_string()).into_response(),
+
+            Self::PathRejectionError(e) => e.into_response(),
+            Self::QueryRejectionError(e) => e.into_response(),
+            Self::JsonRejectionError(e) => e.into_response(),
+        }
+    }
 }
